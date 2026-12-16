@@ -97,3 +97,7 @@ npm run publish:github -- --push
 ```
 
 The first invocation performs a dry run and verifies tests. The second clones the existing main branch, retains old history on a backup branch, replaces the obsolete root `src`, and creates seven meaningful commits for the workspace, core, API, frontend, tests, deployment, and documentation. The final push is atomic and does not force-push. No credentials are embedded or historical dates fabricated. If GitHub CLI, Git, or the required permissions are unavailable, publication stops safely.
+
+## Version 1.2
+
+See [workspace and attachment release notes](docs/RELEASE-1.2.md) for new fields, permission matrix, API changes, validation limits and production caveats.

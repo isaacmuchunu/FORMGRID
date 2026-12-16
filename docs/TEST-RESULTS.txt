@@ -1,92 +1,104 @@
 
-> formgrid@1.1.0 test
+> formgrid@1.2.0 test
 > node --test tests/*.test.js
 
 TAP version 13
-# (node:1047) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:2799) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: end-to-end HTTP flow: auth, drafts, publishing, responses and isolation
 ok 1 - end-to-end HTTP flow: auth, drafts, publishing, responses and isolation
   ---
-  duration_ms: 341.218594
+  duration_ms: 396.643308
   type: 'test'
   ...
 # Subtest: outbox creates headers only on first response, retries and retains data
 ok 2 - outbox creates headers only on first response, retries and retains data
   ---
-  duration_ms: 140.20724
+  duration_ms: 117.909331
   type: 'test'
   ...
 # Subtest: republishing cannot reuse a removed historical field ID with another type
 ok 3 - republishing cannot reuse a removed historical field ID with another type
   ---
-  duration_ms: 87.217536
+  duration_ms: 120.882956
   type: 'test'
   ...
 # Subtest: production rejects insecure cookies and insecure or malformed public origins
 ok 4 - production rejects insecure cookies and insecure or malformed public origins
   ---
-  duration_ms: 1.401697
+  duration_ms: 1.697031
   type: 'test'
   ...
 # Subtest: schema validates and normalizes
 ok 5 - schema validates and normalizes
   ---
-  duration_ms: 2.98112
+  duration_ms: 3.026257
   type: 'test'
   ...
 # Subtest: calculations are server-derived and hidden fields excluded
 ok 6 - calculations are server-derived and hidden fields excluded
   ---
-  duration_ms: 0.539371
+  duration_ms: 0.573051
   type: 'test'
   ...
 # Subtest: conditional required and numeric validation
 ok 7 - conditional required and numeric validation
   ---
-  duration_ms: 0.841194
+  duration_ms: 0.785159
   type: 'test'
   ...
 # Subtest: cycle rejection and unsafe ids
 ok 8 - cycle rejection and unsafe ids
   ---
-  duration_ms: 0.333001
+  duration_ms: 0.421723
   type: 'test'
   ...
 # Subtest: invalid colours and geometry rejected
 ok 9 - invalid colours and geometry rejected
   ---
-  duration_ms: 0.416586
+  duration_ms: 0.34647
   type: 'test'
   ...
 # Subtest: stable columns across versions, rename, removal and duplicate labels
 ok 10 - stable columns across versions, rename, removal and duplicate labels
   ---
-  duration_ms: 0.351278
+  duration_ms: 0.520783
   type: 'test'
   ...
 # Subtest: division by zero stays null and is rejected when required
 ok 11 - division by zero stays null and is rejected when required
   ---
-  duration_ms: 0.488124
+  duration_ms: 0.279079
   type: 'test'
   ...
-# (node:1080) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:2832) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: Google OAuth state, encryption, RAW headers, deterministic rows and retry protection
 ok 12 - Google OAuth state, encryption, RAW headers, deterministic rows and retry protection
   ---
-  duration_ms: 32.633281
+  duration_ms: 46.196093
   type: 'test'
   ...
-1..12
-# tests 12
+# (node:2838) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: workspace membership, role gates, tenant isolation and revocation
+ok 13 - workspace membership, role gates, tenant isolation and revocation
+  ---
+  duration_ms: 572.289425
+  type: 'test'
+  ...
+# Subtest: attachment validation, safe downloads, atomic storage, idempotency and spreadsheet references
+ok 14 - attachment validation, safe downloads, atomic storage, idempotency and spreadsheet references
+  ---
+  duration_ms: 106.50275
+  type: 'test'
+  ...
+1..14
+# tests 14
 # suites 0
-# pass 12
+# pass 14
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 651.595459
-
-Browser test: blocked by Chromium policy ERR_BLOCKED_BY_ADMINISTRATOR; live Google/production build/PG/NestJS/Docker not verified.
+# duration_ms 870.8495
