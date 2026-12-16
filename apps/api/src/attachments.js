@@ -1,5 +1,7 @@
 import {FormError} from '../../../packages/core/index.js';
 import {id,hash} from './auth.js';
+import {stageObject} from './object-store.js';
+import {reserveStorage} from './storage-policy.js';
 const reject=m=>{throw new FormError(m,422)};
 // Files are never rendered inline. Store bytes in the same transaction as the response.
 export function attachmentBytes(type,value){
@@ -13,4 +15,4 @@ export function attachmentBytes(type,value){
  if(!ok)reject('File content does not match its declared type');
  const extension={'application/pdf':'.pdf','image/png':'.png','image/jpeg':'.jpg'}[mime];const name=value.name.replace(/[^\w .-]/g,'_').replace(/^\.+/,'').slice(0,100)||'file';return {name:name+(!name.toLowerCase().endsWith(extension)?extension:''),mime,bytes};
 }
-export async function persistAttachments(q,doc,clean,responseId,formId){let total=0;for(const n of doc.elements){if(!['file','signature'].includes(n.type)||!clean[n.id])continue;const a=attachmentBytes(n.type,clean[n.id]);total+=a.bytes.length;if(total>4*1024*1024)reject('Total attachment size exceeds 4 MiB');const key=id();await q.run('INSERT INTO attachments(id,form_id,submission_id,field_id,name,mime,size_bytes,sha256,data) VALUES(?,?,?,?,?,?,?,?,?)',[key,formId,responseId,n.id,a.name,a.mime,a.bytes.length,hash(a.bytes),a.bytes.toString('base64')]);clean[n.id]={attachmentId:key,name:a.name,mime:a.mime,size:a.bytes.length,sha256:hash(a.bytes)};}return clean}
+export async function persistAttachments(q,doc,clean,responseId,form,options={}){let total=0,prepared=[];for(const n of doc.elements){if(!['file','signature'].includes(n.type)||!clean[n.id])continue;const a=attachmentBytes(n.type,clean[n.id]);total+=a.bytes.length;if(total>4*1024*1024)reject('Total attachment size exceeds 4 MiB');if(n.type==='file'&&options.scan)await options.scan(a.bytes);prepared.push({n,a})}if(options.config)await reserveStorage(q,form,total,options.config,options.pg);for(const {n,a} of prepared){const key=id();await q.run('INSERT INTO attachments(id,form_id,submission_id,field_id,name,mime,size_bytes,sha256,data) VALUES(?,?,?,?,?,?,?,?,?)',[key,form.id,responseId,n.id,a.name,a.mime,a.bytes.length,hash(a.bytes),a.bytes.toString('base64')]);if(options.store)await stageObject(q,form.id,key);clean[n.id]={attachmentId:key,name:a.name,mime:a.mime,size:a.bytes.length,sha256:hash(a.bytes)};}return clean}
