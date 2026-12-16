@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "1.2",
+  "name": "School enrollment census",
+  "canvas": {
+    "width": 720,
+    "height": 704,
+    "gridSize": 16
+  },
+  "theme": {
+    "primary": "#087F72",
+    "canvas": "#FFFFFF",
+    "text": "#25353D",
+    "muted": "#76858D",
+    "input": "#FFFFFF",
+    "border": "#CFD8DC",
+    "dots": "#C6D1D5",
+    "buttonText": "#FFFFFF",
+    "required": "#C34444",
+    "radius": 6,
+    "fontSize": 14
+  },
+  "integration": {
+    "spreadsheetId": "",
+    "worksheet": "Form Responses",
+    "initialize": "first-submission",
+    "timestamp": true,
+    "responseId": true
+  },
+  "elements": [
+    {
+      "id": "title",
+      "type": "heading",
+      "label": "School enrollment census",
+      "x": 32,
+      "y": 32,
+      "w": 656,
+      "h": 48,
+      "placeholder": "",
+      "required": false,
+      "options": [],
+      "style": {}
+    },
+    {
+      "id": "intro",
+      "type": "paragraph",
+      "label": "Enter enrollment figures. The total is calculated automatically.",
+      "x": 32,
+      "y": 96,
+      "w": 656,
+      "h": 48,
+      "placeholder": "",
+      "required": false,
+      "options": [],
+      "style": {}
+    },
+    {
+      "id": "school",
+      "type": "text",
+      "label": "School name",
+      "x": 32,
+      "y": 160,
+      "w": 656,
+      "h": 80,
+      "placeholder": "Enter school name",
+      "required": true,
+      "options": [],
+      "style": {}
+    },
+    {
+      "id": "boys",
+      "type": "number",
+      "label": "Boys",
+      "x": 32,
+      "y": 256,
+      "w": 320,
+      "h": 80,
+      "placeholder": "",
+      "required": true,
+      "options": [],
+      "style": {},
+      "min": 0
+    },
+    {
+      "id": "girls",
+      "type": "number",
+      "label": "Girls",
+      "x": 368,
+      "y": 256,
+      "w": 320,
+      "h": 80,
+      "placeholder": "",
+      "required": true,
+      "options": [],
+      "style": {},
+      "min": 0
+    },
+    {
+      "id": "total",
+      "type": "calculated",
+      "label": "Total enrollment",
+      "x": 32,
+      "y": 352,
+      "w": 656,
+      "h": 80,
+      "placeholder": "",
+      "required": true,
+      "options": [],
+      "style": {}
+    },
+    {
+      "id": "remarks",
+      "type": "textarea",
+      "label": "Additional remarks",
+      "x": 32,
+      "y": 448,
+      "w": 656,
+      "h": 128,
+      "placeholder": "Optional notes",
+      "required": false,
+      "options": [],
+      "style": {}
+    },
+    {
+      "id": "submit",
+      "type": "button",
+      "label": "Submit response",
+      "x": 32,
+      "y": 608,
+      "w": 192,
+      "h": 48,
+      "placeholder": "",
+      "required": false,
+      "options": [],
+      "style": {}
+    }
+  ],
+  "rules": [
+    {
+      "kind": "calculate",
+      "target": "total",
+      "op": "sum",
+      "sources": [
+        "boys",
+        "girls"
+      ]
+    }
+  ]
+}
