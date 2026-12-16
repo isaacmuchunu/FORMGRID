@@ -1,0 +1,22 @@
+import {mkdirSync} from 'node:fs';
+import {dirname,resolve} from 'node:path';
+// Same parameterized SQL and transaction API for SQLite and PostgreSQL.
+const schema=[
+`CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,created_at TEXT NOT NULL)`,
+`CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,expires_at TEXT NOT NULL)`,
+`CREATE TABLE IF NOT EXISTS forms(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL REFERENCES users(id),name TEXT NOT NULL,draft TEXT NOT NULL,revision INTEGER NOT NULL DEFAULT 1,published_version INTEGER,slug TEXT NOT NULL UNIQUE,closed INTEGER NOT NULL DEFAULT 0,next_sequence INTEGER NOT NULL DEFAULT 1,sheet_key TEXT UNIQUE,columns_json TEXT NOT NULL DEFAULT '[]',created_at TEXT NOT NULL,updated_at TEXT NOT NULL)`,
+`CREATE TABLE IF NOT EXISTS versions(form_id TEXT NOT NULL REFERENCES forms(id) ON DELETE CASCADE,version INTEGER NOT NULL,definition TEXT NOT NULL,created_at TEXT NOT NULL,PRIMARY KEY(form_id,version))`,
+`CREATE TABLE IF NOT EXISTS submissions(id TEXT PRIMARY KEY,form_id TEXT NOT NULL REFERENCES forms(id),version INTEGER NOT NULL,sequence INTEGER NOT NULL,idempotency_key TEXT NOT NULL,request_hash TEXT NOT NULL,values_json TEXT NOT NULL,created_at TEXT NOT NULL,UNIQUE(form_id,idempotency_key),UNIQUE(form_id,sequence))`,
+`CREATE TABLE IF NOT EXISTS google_connections(user_id TEXT PRIMARY KEY REFERENCES users(id),token_cipher TEXT NOT NULL,updated_at TEXT NOT NULL)`,
+`CREATE TABLE IF NOT EXISTS oauth_states(hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),verifier TEXT NOT NULL,expires_at TEXT NOT NULL)`,
+`CREATE TABLE IF NOT EXISTS sync_jobs(id TEXT PRIMARY KEY,form_id TEXT NOT NULL REFERENCES forms(id),submission_id TEXT REFERENCES submissions(id),version INTEGER NOT NULL,status TEXT NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,available_at TEXT NOT NULL,lease_until TEXT,lease_token TEXT,last_error TEXT,created_at TEXT NOT NULL)`,
+`CREATE INDEX IF NOT EXISTS forms_owner_idx ON forms(owner_id,updated_at)`,
+`CREATE INDEX IF NOT EXISTS submissions_form_idx ON submissions(form_id,sequence)`,
+`CREATE INDEX IF NOT EXISTS jobs_ready_idx ON sync_jobs(status,available_at)`,
+`CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY,user_id TEXT,form_id TEXT,event TEXT NOT NULL,created_at TEXT NOT NULL)`];
+export async function openDb({url=process.env.DATABASE_URL,path=process.env.SQLITE_PATH||'./data/formgrid.db'}={}){
+ if(url){const {Pool}=await import('pg');const pool=new Pool({connectionString:url});const wrap=client=>({async all(sql,args=[]){let i=0;return (await client.query(sql.replace(/\?/g,()=>'$'+(++i)),args)).rows},async run(sql,args=[]){let i=0;return (await client.query(sql.replace(/\?/g,()=>'$'+(++i)),args)).rowCount},async get(sql,args=[]){return (await this.all(sql,args))[0]}});const db=wrap(pool);db.kind='pg';db.tx=async fn=>{const client=await pool.connect();try{await client.query('BEGIN');const r=await fn(wrap(client));await client.query('COMMIT');return r}catch(e){await client.query('ROLLBACK');throw e}finally{client.release()}};db.close=()=>pool.end();for(const s of schema)await db.run(s);return db}
+ const {DatabaseSync}=await import('node:sqlite');if(path!==':memory:')mkdirSync(dirname(resolve(path)),{recursive:true});const conn=new DatabaseSync(path);conn.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;');for(const s of schema)conn.exec(s);const direct={async all(sql,args=[]){return conn.prepare(sql).all(...args)},async get(sql,args=[]){return conn.prepare(sql).get(...args)},async run(sql,args=[]){return Number(conn.prepare(sql).run(...args).changes)}};
+ // Queue every operation so no request can accidentally join another transaction.
+ let tail=Promise.resolve();const queue=fn=>{const result=tail.then(fn);tail=result.catch(()=>{});return result};return {kind:'sqlite',all:(...a)=>queue(()=>direct.all(...a)),get:(...a)=>queue(()=>direct.get(...a)),run:(...a)=>queue(()=>direct.run(...a)),tx:fn=>queue(async()=>{conn.exec('BEGIN IMMEDIATE');try{let r=await fn(direct);conn.exec('COMMIT');return r}catch(e){conn.exec('ROLLBACK');throw e}}),close:()=>queue(()=>conn.close())};
+}

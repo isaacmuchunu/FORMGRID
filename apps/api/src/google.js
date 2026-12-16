@@ -1,0 +1,40 @@
+import {createHash} from 'node:crypto';
+import {FormError,rowValues} from '../../../packages/core/index.js';
+import {hash,token,now,future,tokenCipher} from './auth.js';
+const scope='https://www.googleapis.com/auth/spreadsheets';
+const asRange=(tab,range)=>"'"+tab.replace(/'/g,"''")+"'!"+range;
+const col=n=>{let s='';while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26)}return s};
+async function request(url,opts={},fetcher=fetch){let res=await fetcher(url,{...opts,signal:AbortSignal.timeout(15000)});let body;try{body=await res.json()}catch{body={}}if(!res.ok){let err=new Error('Google API returned HTTP '+res.status);err.status=res.status;throw err}return body}
+export function googleService(db,config,fetcher=fetch){
+ const configured=!!(config.googleClientId&&config.googleClientSecret&&config.googleRedirectUri&&Buffer.from(config.googleTokenKey||'','base64').length===32);const cipher=()=>tokenCipher(config.googleTokenKey);const ensure=()=>{if(!configured)throw new FormError('Google OAuth is not configured on this server',503)};
+ async function exchange(params){return request('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({...params,client_id:config.googleClientId,client_secret:config.googleClientSecret})},fetcher)}
+ async function save(userId,value){await db.run('INSERT INTO google_connections(user_id,token_cipher,updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET token_cipher=excluded.token_cipher,updated_at=excluded.updated_at',[userId,cipher().encrypt(value),now()])}
+ async function getToken(userId){ensure();const row=await db.get('SELECT token_cipher FROM google_connections WHERE user_id=?',[userId]);if(!row)throw new FormError('Connect Google Sheets first',409);const data=cipher().decrypt(row.token_cipher);if(data.access_token&&data.expires_at>Date.now()+60000)return data.access_token;if(!data.refresh_token)throw new FormError('Google authorization expired; reconnect',409);const next=await exchange({grant_type:'refresh_token',refresh_token:data.refresh_token});const merged={...data,...next,expires_at:Date.now()+next.expires_in*1000};await save(userId,merged);return merged.access_token}
+ async function sheets(userId,spreadsheet,endpoint='',method='GET',body){const access=await getToken(userId);return request('https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(spreadsheet)+endpoint,{method,headers:{Authorization:'Bearer '+access,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})},fetcher)}
+ async function status(userId){return {configured,connected:!!(await db.get('SELECT user_id FROM google_connections WHERE user_id=?',[userId]))}}
+ async function start(userId){ensure();const state=token(),verifier=token();await db.run('INSERT INTO oauth_states(hash,user_id,verifier,expires_at) VALUES(?,?,?,?)',[hash(state),userId,verifier,future(10*60000)]);const params={client_id:config.googleClientId,redirect_uri:config.googleRedirectUri,response_type:'code',scope,access_type:'offline',prompt:'consent',state,code_challenge:createHash('sha256').update(verifier).digest('base64url'),code_challenge_method:'S256'};return 'https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams(params)}
+ async function callback(userId,code,state){ensure();if(typeof code!=='string'||typeof state!=='string')throw new FormError('Missing OAuth authorization');const saved=await db.tx(async tx=>{let r=await tx.get('SELECT * FROM oauth_states WHERE hash=? AND user_id=? AND expires_at>?',[hash(state),userId,now()]);if(!r||await tx.run('DELETE FROM oauth_states WHERE hash=?',[hash(state)])!==1)throw new FormError('Invalid or expired OAuth state');return r});const next=await exchange({grant_type:'authorization_code',code,redirect_uri:config.googleRedirectUri,code_verifier:saved.verifier});if(!next.refresh_token)throw new FormError('Google did not grant offline access; reconnect');await save(userId,{...next,expires_at:Date.now()+next.expires_in*1000});return true}
+ async function disconnect(userId){const row=await db.get('SELECT token_cipher FROM google_connections WHERE user_id=?',[userId]);if(row){try{let t=cipher().decrypt(row.token_cipher);await request('https://oauth2.googleapis.com/revoke',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({token:t.refresh_token||t.access_token})},fetcher)}catch{/* Local credentials are still removed; remote revocation may need Google account settings. */}}await db.run('DELETE FROM google_connections WHERE user_id=?',[userId])}
+ async function verify(userId,i){if(!i.spreadsheetId)return;try{await sheets(userId,i.spreadsheetId,'?fields=spreadsheetId,sheets.properties(title,sheetId,gridProperties)')}catch(e){if(e instanceof FormError)throw e;throw new FormError('Unable to access the Google spreadsheet. Verify its ID, permissions and Google connection.',409)}}
+ async function sync({form,doc,submission,columns}){const i=doc.integration,spreadsheet=i.spreadsheetId,tab=i.worksheet,userId=form.owner_id;if(!spreadsheet)return;
+  let meta=await sheets(userId,spreadsheet,'?fields=sheets.properties(title,sheetId,gridProperties)');let p=meta.sheets?.find(s=>s.properties.title===tab)?.properties;
+  if(!p){try{await sheets(userId,spreadsheet,':batchUpdate','POST',{requests:[{addSheet:{properties:{title:tab,gridProperties:{rowCount:1000,columnCount:Math.max(26,columns.length)}}}}]})}catch(e){if(e.status!==400)throw e}meta=await sheets(userId,spreadsheet,'?fields=sheets.properties(title,sheetId,gridProperties)');p=meta.sheets?.find(s=>s.properties.title===tab)?.properties;if(!p)throw Error('Unable to create response worksheet')}
+  const headers=columns.map(c=>c.label),last=col(headers.length),row=submission?submission.sequence+1:1,desiredRows=Math.max(p.gridProperties?.rowCount||0,row),desiredCols=Math.max(p.gridProperties?.columnCount||0,headers.length);
+  if(desiredRows>p.gridProperties.rowCount||desiredCols>p.gridProperties.columnCount)await sheets(userId,spreadsheet,':batchUpdate','POST',{requests:[{updateSheetProperties:{properties:{sheetId:p.sheetId,gridProperties:{rowCount:desiredRows,columnCount:desiredCols}},fields:'gridProperties(rowCount,columnCount)'}}]});
+  // FORMULA exposes formulas returning an empty string, which must not be overwritten.
+  const get=async range=>(await sheets(userId,spreadsheet,'/values/'+encodeURIComponent(asRange(tab,range))+'?valueRenderOption=FORMULA')).values||[];
+  const occupied=v=>v!==''&&v!==undefined&&v!==null;
+  const existing=(await get('1:1'))[0]||[];const initialized=existing.some(occupied);
+  if(initialized && (existing.length>headers.length||existing.some((v,j)=>v!==headers[j])))throw Error('Worksheet headers differ from FormGrid mapping; use a dedicated empty worksheet or restore headers');
+  if(!initialized){
+   // Check the full grid, not only the first 1,000 rows or mapped columns.
+   // Require a small dedicated worksheet to bound the cost of preflight inspection.
+   if(desiredRows*desiredCols>250000)throw Error('Uninitialized worksheet is too large to inspect safely; choose a new empty worksheet');
+   const any=await get('A2:'+col(desiredCols)+desiredRows);if(any.some(r=>r.some(occupied)))throw Error('Worksheet is not empty; choose a dedicated worksheet');
+  }
+  // Write to a deterministic row, never blindly append. A retry overwrites only its own row.
+  const data=[{range:asRange(tab,'A1:'+last+'1'),values:[headers]}];if(submission){const v=rowValues(columns,submission),old=(await get('A'+row+':'+last+row))[0]||[],idx=columns.findIndex(c=>c.id==='$responseId');if(idx<0)throw Error('Missing response ID mapping');if(old.some(x=>x!==''&&x!==undefined)&&old[idx]!==submission.id)throw Error('Destination row already contains unrelated data');data.push({range:asRange(tab,'A'+row+':'+last+row),values:[v]})}
+  await sheets(userId,spreadsheet,'/values:batchUpdate','POST',{valueInputOption:'RAW',data});
+ }
+ return {configured,status,start,callback,disconnect,verify,sync};
+}
