@@ -1,4 +1,4 @@
-# FormGrid 1.3 — visual form and workflow studio
+# FormGrid 1.4 — visual form and workflow studio
 
 A schema-driven visual form studio, not a wrapper around native Google Forms. Create forms visually, publish immutable versions, accept responses into a database, and optionally synchronize to a Google spreadsheet. JavaScript throughout. React 18 + Vite source; Node HTTP API with an optional NestJS gateway; SQLite development database and PostgreSQL adapter.
 
@@ -8,6 +8,16 @@ A schema-driven visual form studio, not a wrapper around native Google Forms. Cr
 
 *Actual React designer rendered with the sample enrollment schema at 1440 × 1050. This is the bundled offline development editor, not a live deployment. Reproduce with `python tests/designer-screenshot.py` (Playwright and Chromium required).*
 
+## New in 1.4
+
+- Optional private S3-compatible object storage with durable staging, integrity verification and asynchronous deletion.
+- ClamAV malware scanning with production fail-closed behavior; per-tenant attachment quotas; owner-configurable response retention.
+- Verified-email password recovery, TOTP MFA with recovery codes, encrypted durable email delivery and stage notifications.
+- Custom sequential approval workflows (up to 12 stages, distinct authorized reviewers).
+- P-256 cryptographic response attestations with browser-held private keys, signed digest evidence and revocation.
+
+**Release verification:** 23 automated tests passed locally on SQLite/HTTP, including mocked S3, ClamAV and email integrations. No independent assessment or live external-service certification has been performed. [Configuration, limitations and production acceptance checklist](docs/RELEASE-1.4.md).
+
 ## New in 1.3
 
 - Workspace- and role-scoped approval policies: no review, single-stage owner/admin review, or two-stage administrator then owner review.
@@ -16,7 +26,7 @@ A schema-driven visual form studio, not a wrapper around native Google Forms. Cr
 - Password-confirmed ownership transfer requests, recipient acceptance, and reassignment of organizational forms without sharing OAuth credentials.
 - Regression coverage for tenant isolation, approval permissions, invitation replay and ownership changes.
 
-Configure `RESEND_API_KEY`, `EMAIL_FROM` and `REQUIRE_VERIFIED_EMAIL=true` in `.env` to enable account verification locally. Production always requires verified email and a working provider. Use a verified sender domain. Existing accounts must verify via the dashboard or resend screen before using protected routes in this mode. Follow [release notes](docs/RELEASE-1.3.md) for details.
+Configure `SECURITY_KEY`, `RESEND_API_KEY`, `EMAIL_FROM` and `REQUIRE_VERIFIED_EMAIL=true` in `.env` to enable account verification locally. Production always requires verified email and a working provider. Use a verified sender domain. Existing accounts must verify via the dashboard or resend screen before using protected routes in this mode. Follow [release notes](docs/RELEASE-1.3.md) for details.
 
 ## Quick start (Windows, macOS, Linux)
 
@@ -77,7 +87,7 @@ For Compose, set `POSTGRES_PASSWORD` and `COMPOSE_DATABASE_URL` in `.env` (see e
 
 ## Tests and limitations
 
-`npm test` requires Node 22. The 16 automated test cases passed against SQLite and the local HTTP API, including the new approval, email identity, ownership and tenant-isolation flows. Email delivery and Google calls were mocked. The actual bundled designer was rendered in Chromium without page errors for the screenshot. Direct browser navigation is restricted in the build environment, so the integrated browser smoke test remains unverified. PostgreSQL, live Google OAuth/Sheets, live Resend delivery, modern Vite build, NestJS and Docker require deployment verification.
+`npm test` requires Node 22. The original 16 automated test cases passed against SQLite and the local HTTP API, including the new approval, email identity, ownership and tenant-isolation flows. Email delivery and Google calls were mocked. The actual bundled designer was rendered in Chromium without page errors for the screenshot. Direct browser navigation is restricted in the build environment, so the integrated browser smoke test remains unverified. PostgreSQL, live Google OAuth/Sheets, live Resend delivery, modern Vite build, NestJS and Docker require deployment verification.
 
 ## Security and operational limits
 

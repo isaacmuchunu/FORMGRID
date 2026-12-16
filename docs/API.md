@@ -49,3 +49,26 @@ Submission keys are UUIDs or 16–100 alphanumeric/underscore/hyphen characters.
 | GET | `/api/forms/:id/responses/:responseId/pdf` | Response read permission; PDF binary attachment |
 
 Approval response metadata is returned as `approvalStatus`, `approvalStep`, and `approvalMode`. Policy applies prospectively; Sheets jobs are gated on final approval. See release notes for behavior and limits.
+
+## Release 1.4 routes
+
+| Method | Route | Authorization / body |
+|---|---|---|
+| POST | `/api/auth/forgot` | Public; `{email}`; generic 202 |
+| POST | `/api/auth/reset` | Public; `{token,password}` |
+| GET | `/api/auth/mfa` | Authenticated; `{enabled,configured}` |
+| POST | `/api/auth/mfa/begin` | Authenticated; `{password}`; secret and otpauth URI |
+| POST | `/api/auth/mfa/confirm` | Authenticated; `{password,code}`; recovery codes returned once |
+| POST | `/api/auth/mfa/disable` | Authenticated; `{password,code}` |
+| POST | `/api/auth/login` | `{email,password,code?}`; TOTP or recovery code required for MFA accounts |
+| GET/PUT | `/api/forms/:id/retention` | Read role / owner; PUT `{days}` |
+| POST | `/api/forms/:id/retention/purge` | Owner; `{}`; local bounded purge |
+| GET/PUT | `/api/forms/:id/approval-policy` | Read role / publish role; PUT `{mode:"custom",stages:[{name,roles:["admin"]},{name,roles:["owner"]}]}` or existing modes |
+| GET | `/api/auth/signing-key` | Authenticated; current key metadata or null |
+| POST | `/api/auth/signing-key` | Verified, password and MFA reauthentication; `{jwk,password,code?}` |
+| POST | `/api/auth/signing-key/revoke` | Same reauthentication; `{password,code?}` |
+| POST | `/api/forms/:id/responses/:rid/signatures/challenge` | Verified owner/admin; `{}`; exact payload and challenge ID |
+| POST | `/api/forms/:id/responses/:rid/signatures` | Owner/admin; `{challengeId,signature}` (base64url P1363) |
+| GET | `/api/forms/:id/responses/:rid/signatures` | Response read permission; evidence array |
+
+See [release 1.4](RELEASE-1.4.md) for configuration, trust boundaries and integration test limits.
