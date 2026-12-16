@@ -13,6 +13,12 @@ const schema=[
 `CREATE INDEX IF NOT EXISTS forms_owner_idx ON forms(owner_id,updated_at)`,
 `CREATE INDEX IF NOT EXISTS submissions_form_idx ON submissions(form_id,sequence)`,
 `CREATE INDEX IF NOT EXISTS jobs_ready_idx ON sync_jobs(status,available_at)`,
+`CREATE TABLE IF NOT EXISTS workspaces(id TEXT PRIMARY KEY,name TEXT NOT NULL,owner_id TEXT NOT NULL REFERENCES users(id),created_at TEXT NOT NULL)`,
+`CREATE TABLE IF NOT EXISTS workspace_members(workspace_id TEXT NOT NULL REFERENCES workspaces(id),user_id TEXT NOT NULL REFERENCES users(id),role TEXT NOT NULL CHECK(role IN ('owner','admin','editor','analyst','viewer')),PRIMARY KEY(workspace_id,user_id))`,
+`CREATE TABLE IF NOT EXISTS workspace_forms(form_id TEXT PRIMARY KEY REFERENCES forms(id),workspace_id TEXT NOT NULL REFERENCES workspaces(id))`,
+`CREATE TABLE IF NOT EXISTS attachments(id TEXT PRIMARY KEY,form_id TEXT NOT NULL REFERENCES forms(id),submission_id TEXT NOT NULL REFERENCES submissions(id),field_id TEXT NOT NULL,name TEXT NOT NULL,mime TEXT NOT NULL,size_bytes INTEGER NOT NULL,sha256 TEXT NOT NULL,data TEXT NOT NULL,UNIQUE(submission_id,field_id))`,
+`CREATE INDEX IF NOT EXISTS workspace_members_user_idx ON workspace_members(user_id)`,
+`CREATE INDEX IF NOT EXISTS workspace_forms_workspace_idx ON workspace_forms(workspace_id)`,
 `CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY,user_id TEXT,form_id TEXT,event TEXT NOT NULL,created_at TEXT NOT NULL)`];
 export async function openDb({url=process.env.DATABASE_URL,path=process.env.SQLITE_PATH||'./data/formgrid.db'}={}){
  if(url){const {Pool}=await import('pg');const pool=new Pool({connectionString:url});const wrap=client=>({async all(sql,args=[]){let i=0;return (await client.query(sql.replace(/\?/g,()=>'$'+(++i)),args)).rows},async run(sql,args=[]){let i=0;return (await client.query(sql.replace(/\?/g,()=>'$'+(++i)),args)).rowCount},async get(sql,args=[]){return (await this.all(sql,args))[0]}});const db=wrap(pool);db.kind='pg';db.tx=async fn=>{const client=await pool.connect();try{await client.query('BEGIN');const r=await fn(wrap(client));await client.query('COMMIT');return r}catch(e){await client.query('ROLLBACK');throw e}finally{client.release()}};db.close=()=>pool.end();for(const s of schema)await db.run(s);return db}
