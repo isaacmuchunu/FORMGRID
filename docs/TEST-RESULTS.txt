@@ -1,162 +1,206 @@
+FormGrid 1.5 local test evidence
+Wed Dec 16 15:25:47 UTC 2026
+v22.16.0
 
-> formgrid@1.4.0 test
+
+> formgrid@1.5.0 test
 > node --test tests/*.test.js
 
 TAP version 13
-# (node:6942) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:9162) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: end-to-end HTTP flow: auth, drafts, publishing, responses and isolation
 ok 1 - end-to-end HTTP flow: auth, drafts, publishing, responses and isolation
   ---
-  duration_ms: 438.863871
+  duration_ms: 366.236599
   type: 'test'
   ...
 # Subtest: outbox creates headers only on first response, retries and retains data
 ok 2 - outbox creates headers only on first response, retries and retains data
   ---
-  duration_ms: 141.610147
+  duration_ms: 164.537945
   type: 'test'
   ...
 # Subtest: republishing cannot reuse a removed historical field ID with another type
 ok 3 - republishing cannot reuse a removed historical field ID with another type
   ---
-  duration_ms: 94.676637
+  duration_ms: 110.764615
   type: 'test'
   ...
 # Subtest: production rejects insecure cookies and insecure or malformed public origins
 ok 4 - production rejects insecure cookies and insecure or malformed public origins
   ---
-  duration_ms: 1.597281
+  duration_ms: 1.773515
   type: 'test'
   ...
 # Subtest: schema validates and normalizes
 ok 5 - schema validates and normalizes
   ---
-  duration_ms: 2.550152
+  duration_ms: 3.304196
   type: 'test'
   ...
 # Subtest: calculations are server-derived and hidden fields excluded
 ok 6 - calculations are server-derived and hidden fields excluded
   ---
-  duration_ms: 0.519571
+  duration_ms: 0.720153
   type: 'test'
   ...
 # Subtest: conditional required and numeric validation
 ok 7 - conditional required and numeric validation
   ---
-  duration_ms: 0.70531
+  duration_ms: 0.992241
   type: 'test'
   ...
 # Subtest: cycle rejection and unsafe ids
 ok 8 - cycle rejection and unsafe ids
   ---
-  duration_ms: 0.31263
+  duration_ms: 0.49235
   type: 'test'
   ...
 # Subtest: invalid colours and geometry rejected
 ok 9 - invalid colours and geometry rejected
   ---
-  duration_ms: 0.418208
+  duration_ms: 0.484838
   type: 'test'
   ...
 # Subtest: stable columns across versions, rename, removal and duplicate labels
 ok 10 - stable columns across versions, rename, removal and duplicate labels
   ---
-  duration_ms: 0.608484
+  duration_ms: 0.509196
   type: 'test'
   ...
 # Subtest: division by zero stays null and is rejected when required
 ok 11 - division by zero stays null and is rejected when required
   ---
-  duration_ms: 0.33904
+  duration_ms: 0.391027
   type: 'test'
   ...
-# (node:6975) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:9195) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: Google OAuth state, encryption, RAW headers, deterministic rows and retry protection
 ok 12 - Google OAuth state, encryption, RAW headers, deterministic rows and retry protection
   ---
-  duration_ms: 45.244712
+  duration_ms: 39.011095
   type: 'test'
   ...
-# (node:6976) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:9196) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: shared rate limiter counts concurrent requests across two database connections and resets its window
+ok 13 - shared rate limiter counts concurrent requests across two database connections and resets its window
+  ---
+  duration_ms: 47.267612
+  type: 'test'
+  ...
+# Subtest: HTTP rate limit persists across replicas and includes Retry-After
+ok 14 - HTTP rate limit persists across replicas and includes Retry-After
+  ---
+  duration_ms: 345.708384
+  type: 'test'
+  ...
+# Subtest: durable SIEM export retries same event ID, redacts payload, and avoids duplicate successful delivery
+ok 15 - durable SIEM export retries same event ID, redacts payload, and avoids duplicate successful delivery
+  ---
+  duration_ms: 5086.916443
+  type: 'test'
+  ...
+# Subtest: online SQLite backup restores accounts, published version, responses and authorization; refuses overwrite
+ok 16 - online SQLite backup restores accounts, published version, responses and authorization; refuses overwrite
+  ---
+  duration_ms: 344.58864
+  type: 'test'
+  ...
+# Subtest: forwarded addresses are ignored unless the immediate proxy is trusted
+ok 17 - forwarded addresses are ignored unless the immediate proxy is trusted
+  ---
+  duration_ms: 0.282805
+  type: 'test'
+  ...
+# (node:9217) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: TOTP RFC vector, encrypted enrollment, replay prevention, one-use recovery, reset revokes sessions and preserves MFA
-ok 13 - TOTP RFC vector, encrypted enrollment, replay prevention, one-use recovery, reset revokes sessions and preserves MFA
+ok 18 - TOTP RFC vector, encrypted enrollment, replay prevention, one-use recovery, reset revokes sessions and preserves MFA
   ---
-  duration_ms: 1005.598767
+  duration_ms: 1045.742187
   type: 'test'
   ...
 # Subtest: durable encrypted email queue survives provider failure and clears payload on success
-ok 14 - durable encrypted email queue survives provider failure and clears payload on success
+ok 19 - durable encrypted email queue survives provider failure and clears payload on success
   ---
-  duration_ms: 86.439119
+  duration_ms: 90.21254
   type: 'test'
   ...
 # Subtest: ClamAV streaming protocol accepts clean, rejects malware and fails closed
-ok 15 - ClamAV streaming protocol accepts clean, rejects malware and fails closed
+ok 20 - ClamAV streaming protocol accepts clean, rejects malware and fails closed
   ---
-  duration_ms: 5.281186
+  duration_ms: 5.585353
   type: 'test'
   ...
 # Subtest: tenant quota across forms, malware rollback, retention authorization, idempotency tombstone and quota release
-ok 16 - tenant quota across forms, malware rollback, retention authorization, idempotency tombstone and quota release
+ok 21 - tenant quota across forms, malware rollback, retention authorization, idempotency tombstone and quota release
   ---
-  duration_ms: 165.921216
+  duration_ms: 155.143101
   type: 'test'
   ...
 # Subtest: custom stage snapshot, distinct reviewer enforcement, role gates and transactional approval notifications
-ok 17 - custom stage snapshot, distinct reviewer enforcement, role gates and transactional approval notifications
+ok 22 - custom stage snapshot, distinct reviewer enforcement, role gates and transactional approval notifications
   ---
-  duration_ms: 183.631545
+  duration_ms: 200.269456
   type: 'test'
   ...
 # Subtest: object storage stages durably, retries, verifies integrity, enforces download access and deletes retained objects
-ok 18 - object storage stages durably, retries, verifies integrity, enforces download access and deletes retained objects
+ok 23 - object storage stages durably, retries, verifies integrity, enforces download access and deletes retained objects
   ---
-  duration_ms: 132.499787
+  duration_ms: 158.424157
   type: 'test'
   ...
 # Subtest: P-256 response signatures bind exact content, reject tampering and replay, isolate tenants and survive key revocation
-ok 19 - P-256 response signatures bind exact content, reject tampering and replay, isolate tenants and survive key revocation
+ok 24 - P-256 response signatures bind exact content, reject tampering and replay, isolate tenants and survive key revocation
   ---
-  duration_ms: 250.013167
+  duration_ms: 286.866257
   type: 'test'
   ...
-# (node:6997) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:9228) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: verification, invitation identity binding, revocation, ownership acceptance and isolation
-ok 20 - verification, invitation identity binding, revocation, ownership acceptance and isolation
+ok 25 - verification, invitation identity binding, revocation, ownership acceptance and isolation
   ---
-  duration_ms: 752.555968
+  duration_ms: 573.564633
   type: 'test'
   ...
 # Subtest: two-stage review, policy snapshots, isolated PDF and exactly one synchronization job
-ok 21 - two-stage review, policy snapshots, isolated PDF and exactly one synchronization job
+ok 26 - two-stage review, policy snapshots, isolated PDF and exactly one synchronization job
   ---
-  duration_ms: 273.262736
+  duration_ms: 238.653709
   type: 'test'
   ...
-# (node:7008) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:9239) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: workspace membership, role gates, tenant isolation and revocation
-ok 22 - workspace membership, role gates, tenant isolation and revocation
+ok 27 - workspace membership, role gates, tenant isolation and revocation
   ---
-  duration_ms: 494.052101
+  duration_ms: 420.433901
   type: 'test'
   ...
 # Subtest: attachment validation, safe downloads, atomic storage, idempotency and spreadsheet references
-ok 23 - attachment validation, safe downloads, atomic storage, idempotency and spreadsheet references
+ok 28 - attachment validation, safe downloads, atomic storage, idempotency and spreadsheet references
   ---
-  duration_ms: 106.555063
+  duration_ms: 104.63627
   type: 'test'
   ...
-1..23
-# tests 23
+1..28
+# tests 28
 # suites 0
-# pass 23
+# pass 28
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 2009.829839
+# duration_ms 6002.701717
+
+Chromium offline accessibility: keyboard select/move/add, toolbar isolation, colour controls, live status and preview field labels passed.
+
+Blocked checks:
+Direct browser navigation: net::ERR_BLOCKED_BY_ADMINISTRATOR
+npm install --offline: ENOTCACHED (@aws-sdk/client-s3)
+npm audit --offline: ENOLOCK (no resolved dependency lock)
+Live PostgreSQL, S3, ClamAV, email and SIEM collector: no configured services; not run.

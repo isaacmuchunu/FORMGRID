@@ -72,3 +72,7 @@ Approval response metadata is returned as `approvalStatus`, `approvalStep`, and 
 | GET | `/api/forms/:id/responses/:rid/signatures` | Response read permission; evidence array |
 
 See [release 1.4](RELEASE-1.4.md) for configuration, trust boundaries and integration test limits.
+
+## Operational controls (1.5)
+
+Rate limit counters are shared by instances connected to the same database. HTTP 429 includes `Retry-After` seconds. Proxy headers are ignored unless the immediate peer is explicitly trusted. The SIEM integration is server-side only; see RELEASE-1.5.md for HTTPS collector configuration and the event schema. No public administrative export endpoint was added.

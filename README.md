@@ -1,12 +1,29 @@
-# FormGrid 1.4 — visual form and workflow studio
+# FormGrid 1.6 — visual form and workflow studio
 
 A schema-driven visual form studio, not a wrapper around native Google Forms. Create forms visually, publish immutable versions, accept responses into a database, and optionally synchronize to a Google spreadsheet. JavaScript throughout. React 18 + Vite source; Node HTTP API with an optional NestJS gateway; SQLite development database and PostgreSQL adapter.
 
 ## Application screenshot
 
-![FormGrid visual designer: draggable components, dotted canvas and colour inspector](docs/images/designer.webp)
+![FormGrid visual designer: draggable components, dotted canvas, continuous HSV picker and curated palette combinations](docs/images/designer.webp)
 
 *Actual React designer rendered with the sample enrollment schema at 1440 × 1050. This is the bundled offline development editor, not a live deployment. Reproduce with `python tests/designer-screenshot.py` (Playwright and Chromium required).*
+
+## New in 1.6 — colour studio
+
+- Continuous saturation/brightness spectrum with a hue slider, hover HEX preview and click-to-apply selection; keyboard-accessible fine adjustment controls.
+- Six coordinated five-colour palettes, expanding swatches on hover/focus, and one-click full theme application from the Theme inspector.
+- Colour changes are included in undo/redo and the existing JSON/XML definition and draft persistence mechanisms. Hovering alone does not change the draft.
+- Google Sheets response integration is unchanged: authorize Google, supply the spreadsheet ID, choose a dedicated worksheet and publish. With first-submission initialization, the worker writes headers and the first response; approved responses synchronize when review is enabled. The database remains authoritative. Live Google credentials are required for real writes.
+
+## New in 1.5 — existing production-readiness checklist
+
+- Shared database rate limits across application replicas; trusted edge-proxy validation and retry headers.
+- Durable HTTPS SIEM audit export with event IDs and retry leases.
+- Online SQLite backup command and automated restore drill.
+- Keyboard and accessible-name improvements with an offline Chromium smoke test.
+- Runnable live PostgreSQL, MinIO/S3, ClamAV and opt-in email integration checks; dependency advisory audit in CI.
+
+**Local evidence:** 28 automated tests and an offline Chromium accessibility smoke test passed. Live-service checks, full direct-browser flow, the production build and registry advisory scan remain unverified. WebAuthn, enterprise federation and independent assessment remain pending. See [the existing checklist and evidence](docs/RELEASE-1.5.md) and [recovery runbook](docs/DISASTER-RECOVERY.md).
 
 ## New in 1.4
 
@@ -91,7 +108,7 @@ For Compose, set `POSTGRES_PASSWORD` and `COMPOSE_DATABASE_URL` in `.env` (see e
 
 ## Security and operational limits
 
-This is a development release, not an independently assessed production SaaS. Includes scrypt, hashed sessions, HttpOnly/SameSite cookies, authorization, workspace-scoped data access, file and signature capture, audit records, approval review, email verification, origin and request-rate checks, safe spreadsheet values and server-side validation. Remaining work includes malware scanning, quotas and retention policies, account recovery and MFA, distributed abuse protection, complete accessibility testing, production observability, migrations, backup and high availability, and independent penetration testing. PDF reports use standard Helvetica/WinAnsi, replace unsupported characters, and reference rather than embed attachments. No cryptographic document signing is implied. Do not expose the legacy offline runtime publicly or collect real personal data before acceptance testing.
+This is a development release, not an independently assessed production SaaS. Includes scrypt, hashed sessions, HttpOnly/SameSite cookies, authorization, workspace-scoped data access, file and signature capture, audit records, approval review, email verification, origin and request-rate checks, safe spreadsheet values and server-side validation. Malware scanning, quotas, retention, account recovery, TOTP MFA, shared rate limiting and an audit collector adapter are implemented at development level. Production service verification, complete accessibility testing, production disaster recovery, WebAuthn, federation and independent testing remain open; see the 1.5 checklist. PDF reports use standard Helvetica/WinAnsi, replace unsupported characters, and reference rather than embed attachments. Application-level P-256 response attestations do not imply CA-backed document signing. Do not expose the legacy offline runtime publicly or collect real personal data before acceptance testing.
 
 ## Source layout
 
