@@ -43,7 +43,7 @@ try{
   if(git('status','--porcelain')){git('commit','-m',message);log(message)}
  }
  // Verify the checked-out release, not just the original archive.
- execFileSync(process.execPath,['--test',...['api','config','core','google'].map(n=>'tests/'+n+'.test.js')],{cwd:dir,stdio:'inherit'});
+ execFileSync('npm',['test'],{cwd:dir,stdio:'inherit',shell:process.platform==='win32'});
  log('Original main: '+base);log('Release commit: '+git('rev-parse','HEAD'));log('Release checkout: '+dir);
  if(push){
   // Fast-forward only; if upstream changed, git rejects the push.

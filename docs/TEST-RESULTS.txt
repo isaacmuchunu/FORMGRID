@@ -1,104 +1,118 @@
 
-> formgrid@1.2.0 test
+> formgrid@1.3.0 test
 > node --test tests/*.test.js
 
 TAP version 13
-# (node:2799) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:4950) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: end-to-end HTTP flow: auth, drafts, publishing, responses and isolation
 ok 1 - end-to-end HTTP flow: auth, drafts, publishing, responses and isolation
   ---
-  duration_ms: 396.643308
+  duration_ms: 332.03553
   type: 'test'
   ...
 # Subtest: outbox creates headers only on first response, retries and retains data
 ok 2 - outbox creates headers only on first response, retries and retains data
   ---
-  duration_ms: 117.909331
+  duration_ms: 136.459502
   type: 'test'
   ...
 # Subtest: republishing cannot reuse a removed historical field ID with another type
 ok 3 - republishing cannot reuse a removed historical field ID with another type
   ---
-  duration_ms: 120.882956
+  duration_ms: 95.279846
   type: 'test'
   ...
 # Subtest: production rejects insecure cookies and insecure or malformed public origins
 ok 4 - production rejects insecure cookies and insecure or malformed public origins
   ---
-  duration_ms: 1.697031
+  duration_ms: 1.234735
   type: 'test'
   ...
 # Subtest: schema validates and normalizes
 ok 5 - schema validates and normalizes
   ---
-  duration_ms: 3.026257
+  duration_ms: 2.471313
   type: 'test'
   ...
 # Subtest: calculations are server-derived and hidden fields excluded
 ok 6 - calculations are server-derived and hidden fields excluded
   ---
-  duration_ms: 0.573051
+  duration_ms: 0.622756
   type: 'test'
   ...
 # Subtest: conditional required and numeric validation
 ok 7 - conditional required and numeric validation
   ---
-  duration_ms: 0.785159
+  duration_ms: 0.726862
   type: 'test'
   ...
 # Subtest: cycle rejection and unsafe ids
 ok 8 - cycle rejection and unsafe ids
   ---
-  duration_ms: 0.421723
+  duration_ms: 0.317067
   type: 'test'
   ...
 # Subtest: invalid colours and geometry rejected
 ok 9 - invalid colours and geometry rejected
   ---
-  duration_ms: 0.34647
+  duration_ms: 0.518589
   type: 'test'
   ...
 # Subtest: stable columns across versions, rename, removal and duplicate labels
 ok 10 - stable columns across versions, rename, removal and duplicate labels
   ---
-  duration_ms: 0.520783
+  duration_ms: 0.427012
   type: 'test'
   ...
 # Subtest: division by zero stays null and is rejected when required
 ok 11 - division by zero stays null and is rejected when required
   ---
-  duration_ms: 0.279079
+  duration_ms: 0.343877
   type: 'test'
   ...
-# (node:2832) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:4983) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: Google OAuth state, encryption, RAW headers, deterministic rows and retry protection
 ok 12 - Google OAuth state, encryption, RAW headers, deterministic rows and retry protection
   ---
-  duration_ms: 46.196093
+  duration_ms: 38.187115
   type: 'test'
   ...
-# (node:2838) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:4984) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: verification, invitation identity binding, revocation, ownership acceptance and isolation
+ok 13 - verification, invitation identity binding, revocation, ownership acceptance and isolation
+  ---
+  duration_ms: 550.932997
+  type: 'test'
+  ...
+# Subtest: two-stage review, policy snapshots, isolated PDF and exactly one synchronization job
+ok 14 - two-stage review, policy snapshots, isolated PDF and exactly one synchronization job
+  ---
+  duration_ms: 247.384567
+  type: 'test'
+  ...
+# (node:5005) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: workspace membership, role gates, tenant isolation and revocation
-ok 13 - workspace membership, role gates, tenant isolation and revocation
+ok 15 - workspace membership, role gates, tenant isolation and revocation
   ---
-  duration_ms: 572.289425
+  duration_ms: 498.232518
   type: 'test'
   ...
 # Subtest: attachment validation, safe downloads, atomic storage, idempotency and spreadsheet references
-ok 14 - attachment validation, safe downloads, atomic storage, idempotency and spreadsheet references
+ok 16 - attachment validation, safe downloads, atomic storage, idempotency and spreadsheet references
   ---
-  duration_ms: 106.50275
+  duration_ms: 102.547007
   type: 'test'
   ...
-1..14
-# tests 14
+1..16
+# tests 16
 # suites 0
-# pass 14
+# pass 16
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 870.8495
+# duration_ms 933.176402

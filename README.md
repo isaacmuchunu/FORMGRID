@@ -1,6 +1,22 @@
-# FormGrid 1.0 — full-stack development release
+# FormGrid 1.3 — visual form and workflow studio
 
 A schema-driven visual form studio, not a wrapper around native Google Forms. Create forms visually, publish immutable versions, accept responses into a database, and optionally synchronize to a Google spreadsheet. JavaScript throughout. React 18 + Vite source; Node HTTP API with an optional NestJS gateway; SQLite development database and PostgreSQL adapter.
+
+## Application screenshot
+
+![FormGrid visual designer: draggable components, dotted canvas and colour inspector](docs/images/designer.webp)
+
+*Actual React designer rendered with the sample enrollment schema at 1440 × 1050. This is the bundled offline development editor, not a live deployment. Reproduce with `python tests/designer-screenshot.py` (Playwright and Chromium required).*
+
+## New in 1.3
+
+- Workspace- and role-scoped approval policies: no review, single-stage owner/admin review, or two-stage administrator then owner review.
+- Approval audit trail and server-generated downloadable response PDFs, including decision history and attachment metadata.
+- Email verification and invitation acceptance, with expiring, hashed, single-use tokens and revocation.
+- Password-confirmed ownership transfer requests, recipient acceptance, and reassignment of organizational forms without sharing OAuth credentials.
+- Regression coverage for tenant isolation, approval permissions, invitation replay and ownership changes.
+
+Configure `RESEND_API_KEY`, `EMAIL_FROM` and `REQUIRE_VERIFIED_EMAIL=true` in `.env` to enable account verification locally. Production always requires verified email and a working provider. Use a verified sender domain. Existing accounts must verify via the dashboard or resend screen before using protected routes in this mode. Follow [release notes](docs/RELEASE-1.3.md) for details.
 
 ## Quick start (Windows, macOS, Linux)
 
@@ -61,11 +77,11 @@ For Compose, set `POSTGRES_PASSWORD` and `COMPOSE_DATABASE_URL` in `.env` (see e
 
 ## Tests and limitations
 
-`npm test` requires only Node 22. Ten automated Node test cases passed in the build environment, exercising actual SQLite/HTTP registration, login/logout, ownership, versioning, public response validation, idempotency, closing and reopening forms, rule computation and cycle rejection, stable columns, queue retries, encrypted OAuth tokens and mocked Google API writes. Google is mocked; no live Google account was connected. `python tests/browser-smoke.py` is an optional real UI test requiring Python Playwright and Chromium (`CHROMIUM_PATH` configurable). In this environment Chromium blocked navigation to the local HTTP server, so the end-to-end browser test did not complete. The older standalone editor from the preceding release was tested separately; that is not a test of this integrated release. Modern Vite build, PostgreSQL, Nest adapter and Docker remain unverified because installation/network access was unavailable. All authored JavaScript was syntax checked.
+`npm test` requires Node 22. The 16 automated test cases passed against SQLite and the local HTTP API, including the new approval, email identity, ownership and tenant-isolation flows. Email delivery and Google calls were mocked. The actual bundled designer was rendered in Chromium without page errors for the screenshot. Direct browser navigation is restricted in the build environment, so the integrated browser smoke test remains unverified. PostgreSQL, live Google OAuth/Sheets, live Resend delivery, modern Vite build, NestJS and Docker require deployment verification.
 
 ## Security and operational limits
 
-This is a development release, not an independently assessed production SaaS. Includes scrypt password hashing, hashed random sessions, HttpOnly/SameSite cookies, ownership checks, basic origin and request-rate controls, schema validation, parameterized SQL, AES-256-GCM token storage, OAuth state/PKCE, CSP, server-side calculations and CSV/Sheets formula-injection protection. It does not include email verification, MFA, password reset, advanced abuse/CAPTCHA protection, organization workspaces/RBAC, user deletion/data retention workflows, file or signature uploads, actual images (placeholder only), webhook/approval workflows, PDF generation, fully accessible drag-drop, production observability, deployment HA, or legal compliance certification. Local SQLite is intended for a single process. PostgreSQL multi-process worker claims are designed but untested. Before storing sensitive learner or institutional data, implement retention, backups, access reviews, incident procedures, and independent security/accessibility testing. Do not put real personal data into the development demo.
+This is a development release, not an independently assessed production SaaS. Includes scrypt, hashed sessions, HttpOnly/SameSite cookies, authorization, workspace-scoped data access, file and signature capture, audit records, approval review, email verification, origin and request-rate checks, safe spreadsheet values and server-side validation. Remaining work includes malware scanning, quotas and retention policies, account recovery and MFA, distributed abuse protection, complete accessibility testing, production observability, migrations, backup and high availability, and independent penetration testing. PDF reports use standard Helvetica/WinAnsi, replace unsupported characters, and reference rather than embed attachments. No cryptographic document signing is implied. Do not expose the legacy offline runtime publicly or collect real personal data before acceptance testing.
 
 ## Source layout
 
@@ -101,3 +117,7 @@ The first invocation performs a dry run and verifies tests. The second clones th
 ## Version 1.2
 
 See [workspace and attachment release notes](docs/RELEASE-1.2.md) for new fields, permission matrix, API changes, validation limits and production caveats.
+
+## Version 1.3
+
+[Release notes and operational guide](docs/RELEASE-1.3.md) · [API documentation](docs/API.md) · [Actual test output](docs/TEST-RESULTS.txt).
