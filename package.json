@@ -1,0 +1,25 @@
+{
+  "name": "formgrid",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "npm run dev -w @formgrid/web",
+    "dev:api": "node --env-file-if-exists=.env apps/api/src/main.js",
+    "build": "npm run build -w @formgrid/web",
+    "start": "node --env-file-if-exists=.env apps/api/src/main.js",
+    "start:nest": "node --env-file-if-exists=.env apps/api/src/nest.js",
+    "start:offline": "node --env-file-if-exists=.env apps/api/src/main.js",
+    "test": "node --test tests/*.test.js",
+    "publish:github": "node scripts/publish-github.mjs"
+  },
+  "packageManager": "pnpm@9.15.9"
+}
