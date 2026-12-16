@@ -19,6 +19,16 @@ const schema=[
 `CREATE TABLE IF NOT EXISTS attachments(id TEXT PRIMARY KEY,form_id TEXT NOT NULL REFERENCES forms(id),submission_id TEXT NOT NULL REFERENCES submissions(id),field_id TEXT NOT NULL,name TEXT NOT NULL,mime TEXT NOT NULL,size_bytes INTEGER NOT NULL,sha256 TEXT NOT NULL,data TEXT NOT NULL,UNIQUE(submission_id,field_id))`,
 `CREATE INDEX IF NOT EXISTS workspace_members_user_idx ON workspace_members(user_id)`,
 `CREATE INDEX IF NOT EXISTS workspace_forms_workspace_idx ON workspace_forms(workspace_id)`,
+`CREATE TABLE IF NOT EXISTS verified_emails(user_id TEXT PRIMARY KEY REFERENCES users(id),verified_at TEXT NOT NULL)`,
+`CREATE TABLE IF NOT EXISTS email_challenges(hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),expires_at TEXT NOT NULL)`,
+`CREATE TABLE IF NOT EXISTS workspace_invites(id TEXT PRIMARY KEY,workspace_id TEXT NOT NULL REFERENCES workspaces(id),email TEXT NOT NULL,role TEXT NOT NULL,inviter_id TEXT NOT NULL REFERENCES users(id),token_hash TEXT NOT NULL UNIQUE,expires_at TEXT NOT NULL,status TEXT NOT NULL,created_at TEXT NOT NULL)`,
+`CREATE TABLE IF NOT EXISTS ownership_requests(id TEXT PRIMARY KEY,workspace_id TEXT NOT NULL REFERENCES workspaces(id),from_id TEXT NOT NULL REFERENCES users(id),to_id TEXT NOT NULL REFERENCES users(id),status TEXT NOT NULL,expires_at TEXT NOT NULL,created_at TEXT NOT NULL)`,
+`CREATE TABLE IF NOT EXISTS approval_policies(form_id TEXT PRIMARY KEY REFERENCES forms(id),mode TEXT NOT NULL)`,
+`CREATE TABLE IF NOT EXISTS response_approvals(submission_id TEXT PRIMARY KEY REFERENCES submissions(id),form_id TEXT NOT NULL REFERENCES forms(id),mode TEXT NOT NULL,status TEXT NOT NULL,step INTEGER NOT NULL DEFAULT 1,updated_at TEXT NOT NULL)`,
+`CREATE TABLE IF NOT EXISTS approval_events(id TEXT PRIMARY KEY,submission_id TEXT NOT NULL REFERENCES submissions(id),actor_id TEXT NOT NULL REFERENCES users(id),step INTEGER NOT NULL,decision TEXT NOT NULL,comment TEXT NOT NULL,created_at TEXT NOT NULL)`,
+`CREATE INDEX IF NOT EXISTS approval_form_idx ON response_approvals(form_id,status)`,
+`CREATE INDEX IF NOT EXISTS invite_workspace_idx ON workspace_invites(workspace_id,status)`,
+`CREATE INDEX IF NOT EXISTS ownership_target_idx ON ownership_requests(to_id,status)`,
 `CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY,user_id TEXT,form_id TEXT,event TEXT NOT NULL,created_at TEXT NOT NULL)`];
 export async function openDb({url=process.env.DATABASE_URL,path=process.env.SQLITE_PATH||'./data/formgrid.db'}={}){
  if(url){const {Pool}=await import('pg');const pool=new Pool({connectionString:url});const wrap=client=>({async all(sql,args=[]){let i=0;return (await client.query(sql.replace(/\?/g,()=>'$'+(++i)),args)).rows},async run(sql,args=[]){let i=0;return (await client.query(sql.replace(/\?/g,()=>'$'+(++i)),args)).rowCount},async get(sql,args=[]){return (await this.all(sql,args))[0]}});const db=wrap(pool);db.kind='pg';db.tx=async fn=>{const client=await pool.connect();try{await client.query('BEGIN');const r=await fn(wrap(client));await client.query('COMMIT');return r}catch(e){await client.query('ROLLBACK');throw e}finally{client.release()}};db.close=()=>pool.end();for(const s of schema)await db.run(s);return db}
